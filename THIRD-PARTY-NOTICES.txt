@@ -6,7 +6,7 @@ own authors under the terms shown here, not under the Logzilla licence.
 All of the following are under the MIT License, reproduced after this list.
 
   Anthropic                               Copyright 2026 Anthropic
-  GitHub.Copilot.SDK                      Copyright (c) Microsoft Corporation
+  Microsoft.Copilot.SDK                   Copyright (c) Microsoft Corporation
   OpenAI                                  Copyright (c) 2026 OpenAI (https://openai.com)
   Microsoft.Extensions.AI                 Copyright (c) Microsoft Corporation
   Microsoft.Extensions.AI.Abstractions    Copyright (c) Microsoft Corporation

@@ -35,12 +35,24 @@ and version in file properties, Task Manager and the trust prompt.
 
 | | |
 |---|---|
-| `Logzilla-Setup.exe` | Install |
-| `Logzilla-Setup.exe /silent` | Install with no output |
-| `Logzilla-Setup.exe /uninstall` | Remove it |
+| `Logzilla-Setup.exe` | Install, in a window |
+| `Logzilla-Setup.exe /silent` | Install with no window |
+| `Logzilla-Setup.exe /uninstall` | Remove it, after asking; add `/silent` not to be asked |
 | `Logzilla-Setup.exe /dir=D:\Tools\Logzilla` | Install somewhere else |
 
+The exit code is 0 when it was done and 1 when it failed or was cancelled. From a
+script, use `start /wait` (or `Start-Process -Wait`) to wait for it.
+
 It also appears in **Settings › Apps** like any other program.
+
+**Updates.** Once a day Logzilla asks GitHub whether there is a newer version, and
+if so the button at the right end of the title bar says **Update to …**. You can click
+it at any time to check. **Update now** downloads the installer, checks it against
+the checksum GitHub lists, installs it, and opens Logzilla again with your files;
+nothing is installed without it. The request carries only Logzilla's own name and
+version. Turn the check off with **Help › Check for updates automatically**.
+Administrators can turn updating off altogether with the DWORD
+`UpdatesDisabled` = `1` under `HKLM\SOFTWARE\Policies\Logzilla`.
 
 > **Making it the default for `.log` files**
 > Windows deliberately stops an installer from seizing a file association. The
@@ -137,6 +149,21 @@ selection so you can collect the lines that belong in a ticket and copy them all
 from the Bookmarks panel later. <kbd>Ctrl</kbd>+<kbd>E</kbd> exports exactly the
 filtered entries to a new file, preserving the original text.
 
+**Keeps your notes.** <kbd>N</kbd> writes a note on an entry and bookmarks it.
+Bookmarks and notes come back when you open the same log again, and **File › Export
+bookmarks as a timeline** writes them in order as Markdown for a ticket or incident
+report.
+
+**Exports without personal data.** **File › Export with personal data hidden**
+replaces email and IPv4 addresses, GUIDs, passwords, keys and tokens with
+placeholders, the same value always with the same one. It cannot recognise people's
+names, host names, phone numbers or IPv6 addresses by itself: add those as words to
+hide, and check the preview before you share the file.
+
+**Opens zipped logs.** Open or drop a `.zip`, tick the logs you want, and each opens
+in a tab of its own. They are unpacked to a temporary folder that is removed when
+Logzilla closes.
+
 **Follows a live file.** **Live tail** keeps reading a log as it is written, like
 `tail -f`, with the index extended incrementally.
 
@@ -148,17 +175,15 @@ off until you turn it on, and hides personal data before anything is sent. See
 
 ### The analysis panels
 
-Eight tabs in the inspector, each answering a question about the entries
-currently shown. <kbd>Ctrl</kbd>+<kbd>1</kbd>..<kbd>8</kbd> switch between them.
+Six tabs in the inspector, each answering a question about the entries
+currently shown. <kbd>Ctrl</kbd>+<kbd>1</kbd>..<kbd>6</kbd> switch between them.
 
 | Panel | What it shows |
 |---|---|
-| **Summary** | Counts, file size, time span, entries per minute, error count and percentage, a log-scale severity breakdown, and the busiest error windows |
-| **Detail** | The selected entry in full: timestamp, severity, byte offset, source, the rendered message, a property table, the exception, and the raw line. Embedded XML (plists, SOAP bodies) is indented |
+| **Overview** | The selected entry, with **Show whole entry** for all of it (embedded XML is indented); then counts, time span and severities for the entries shown, and the files in the view |
 | **Fields** | Distinct values with counts — JSON property names, `key=value` pairs, IP addresses, `[bracketed tags]`. Click a value to filter to it, Ctrl+click to hide it |
 | **Patterns** | Entries grouped by shape, ranked by frequency, coloured by worst severity. Click to jump, Ctrl+click to filter |
-| **Bookmarks** | Bookmarked entries in order, ready to copy into a ticket or post-mortem |
-| **Sources** | Each file in a merged view with its share of entries; click to show or hide it |
+| **Bookmarks** | Bookmarked entries in order with their notes, ready to copy into a ticket or post-mortem |
 | **Highlighting** | Highlight any text or regex in a colour of its own: type it at the top of the tab and press Enter; right-click a highlight to recolour or remove it. Also saves and loads a setup file (highlights, query, levels and field filters) to share with a team |
 | **AI Chat** | The AI assistant: ask about the log in plain words, with answers that cite their lines |
 
@@ -182,18 +207,21 @@ currently shown. <kbd>Ctrl</kbd>+<kbd>1</kbd>..<kbd>8</kbd> switch between them.
 
 ### Using it
 
-1. Open **Tools › AI settings** and tick **Turn on the AI assistant**.
-2. Connect at least one provider:
+1. Open **Tools › AI settings** and choose a provider.
+2. Connect it:
    - **GitHub Copilot** uses your existing Copilot subscription and offers every
-     model your plan and organisation allow. Click **Sign in with GitHub**: Logzilla
-     shows a short code, you approve it on github.com in your browser, and you're
-     done — your password never passes through Logzilla. Copilot also needs its
-     runtime: install the [GitHub Copilot CLI](https://docs.github.com/copilot). An
-     existing Copilot CLI sign-in, or a pasted fine-grained token, works too.
-   - **Claude** or **OpenAI** take an API key from your account with them. An
-     optional endpoint points either at your organisation's own gateway or at
-     Azure OpenAI.
-3. Open the **AI Chat** tab (<kbd>Ctrl</kbd>+<kbd>8</kbd>), pick a model from the list
+     model your plan and organisation allow. It needs the
+     [GitHub Copilot CLI](https://docs.github.com/copilot), version 1.0.113 or
+     later, which the guide can install or update for you.
+     If you already signed in to the CLI, that is all.
+     Otherwise click **Sign in with GitHub**: Logzilla shows a short code and you
+     approve it on github.com in your browser — your password never passes through
+     Logzilla. A pasted fine-grained token works too, under **Advanced options**.
+   - **Claude** or **OpenAI** take an API key from your account with them;
+     **Test the key** tries it. An optional endpoint, under **Advanced options**,
+     points either at your organisation's own gateway or at Azure OpenAI.
+3. Decide whether personal data is hidden, and choose **Turn on AI**.
+4. Open the **AI Chat** tab (<kbd>Ctrl</kbd>+<kbd>6</kbd>), pick a model from the list
    at the top, and ask.
 
 The assistant reads the log through the same engine as the rest of the app: it
@@ -262,6 +290,7 @@ Logzilla installs per user and never writes there, so users cannot loosen it.
 | <kbd>E</kbd> / <kbd>Shift</kbd>+<kbd>E</kbd> | Next / previous error or worse |
 | <kbd>W</kbd> | Show only warnings and above |
 | <kbd>M</kbd> | Bookmark the selected entries, or remove their bookmarks |
+| <kbd>N</kbd> | Write a note on the selected entry |
 | <kbd>B</kbd> / <kbd>Shift</kbd>+<kbd>B</kbd> | Next / previous marked entry |
 | <kbd>Ctrl</kbd>+<kbd>G</kbd> | Go to line number |
 | <kbd>Ctrl</kbd>+<kbd>R</kbd> | Reset query, levels, field filters and time range |
@@ -269,7 +298,7 @@ Logzilla installs per user and never writes there, so users cannot loosen it.
 | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> | Copy every entry shown |
 | <kbd>Ctrl</kbd>+<kbd>E</kbd> | Export the entries shown |
 | <kbd>Ctrl</kbd>+<kbd>W</kbd> / <kbd>Ctrl</kbd>+<kbd>Tab</kbd> | Close the current tab / cycle tabs |
-| <kbd>Ctrl</kbd>+<kbd>1</kbd>..<kbd>8</kbd> | Switch analysis panels (8 is Ask) |
+| <kbd>Ctrl</kbd>+<kbd>1</kbd>..<kbd>6</kbd> | Switch analysis panels (6 is AI Chat) |
 | <kbd>F5</kbd> / <kbd>F6</kbd> | Re-read from disk / follow the file |
 | <kbd>Ctrl</kbd>+<kbd>+</kbd> / <kbd>-</kbd> / <kbd>0</kbd> | Text size |
 | <kbd>F1</kbd> | Full shortcut list |
@@ -296,6 +325,7 @@ and choose **Find** to add it to the Find box.
 | Settings, window size and recent files | `%APPDATA%\Logzilla` |
 | Force a UI scale | `set LOGZILLA_SCALE=1.5` before launching |
 | Highlights, query and filters | **Tools → Save setup** writes a `.cnx` file to share |
+| Bookmarks and notes | `%APPDATA%\Logzilla\bookmarks` |
 | AI settings | **Tools › AI settings**; keys are encrypted in `settings.ini` |
 | Record of what the AI was sent | `%APPDATA%\Logzilla\ai-record` (when turned on) |
 | AI policy for organisations | `HKLM\SOFTWARE\Policies\Logzilla` — see [For administrators](#for-administrators) |
